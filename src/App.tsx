@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { INITIAL_TRACKS, type Track } from './data/tracks';
+import { deleteAudioBlob } from './utils/localAudioDb';
 import {
   decodeSyncState,
   encodeSyncState,
@@ -205,6 +206,35 @@ export const App: React.FC = () => {
     showToast('הקישור נוסף לספרייה ולמועדפים.');
   };
 
+  const handleAddLocalTracks = (newTracks: Track[]) => {
+    if (newTracks.length === 0) return;
+    setCustomTracks((prev) => [...newTracks, ...prev]);
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      for (const t of newTracks) next.add(t.id);
+      return Array.from(next);
+    });
+    setActiveCategory(newTracks[0].categoryId);
+    showToast(
+      newTracks.length === 1
+        ? 'נוסף קובץ שמע אחד לניגון אופליין ללא פרסומות.'
+        : `נוספו ${newTracks.length} קבצים לניגון אופליין ללא פרסומות.`
+    );
+  };
+
+  const handleDeleteLocalTrack = (track: Track) => {
+    if (track.localBlobKey) {
+      void deleteAudioBlob(track.localBlobKey);
+    }
+    setCustomTracks((prev) => prev.filter((t) => t.id !== track.id));
+    setFavorites((prev) => prev.filter((id) => id !== track.id));
+    if (currentTrack?.id === track.id) {
+      setCurrentTrack(null);
+      setIsPlaying(false);
+    }
+    showToast('הקובץ המקומי נמחק מהמכשיר.');
+  };
+
   const handleShareSync = async () => {
     const encoded = encodeSyncState({ favorites, hiddenIds, customTracks });
     const baseUrl = `${window.location.origin}${window.location.pathname}`;
@@ -366,6 +396,8 @@ export const App: React.FC = () => {
                 onHideTrack={handleHideTrack}
                 onRestoreHidden={handleRestoreHidden}
                 onAddCustomTrack={handleAddCustomTrack}
+                onAddLocalTracks={handleAddLocalTracks}
+                onDeleteLocalTrack={handleDeleteLocalTrack}
                 onShareSync={() => void handleShareSync()}
               />
             ) : (

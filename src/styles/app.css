@@ -823,6 +823,63 @@ select:focus-visible {
   flex: 1;
 }
 
+.player-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.player-mode-badge {
+  flex-shrink: 0;
+}
+
+.audio-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.audio-slider {
+  flex: 1;
+  accent-color: var(--sage);
+  height: 22px;
+  min-width: 0;
+}
+
+.audio-time {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  min-width: 34px;
+  text-align: center;
+}
+
+.adfree-guide-card {
+  background-color: var(--sage-soft);
+  border: 1px solid var(--sage-border);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+  line-height: 1.6;
+}
+
+.adfree-guide-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.adfree-guide-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .player-title {
   font-size: 0.9rem;
   font-weight: 700;
@@ -831,6 +888,7 @@ select:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.3;
+  max-width: 100%;
 }
 
 .player-artist {

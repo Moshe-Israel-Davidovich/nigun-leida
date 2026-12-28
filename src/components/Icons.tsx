@@ -198,3 +198,19 @@ export const CheckIcon: React.FC<IconProps> = ({ size = 16, className }) => (
     <polyline points="5 12.5 10 17.5 19 7" />
   </svg>
 );
+
+export const UploadIcon: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg {...baseProps(size, className)}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
+    <line x1="12" y1="3" x2="12" y2="15" />
+  </svg>
+);
+
+export const InfoIcon: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg {...baseProps(size, className)}>
+    <circle cx="12" cy="12" r="9" />
+    <line x1="12" y1="11" x2="12" y2="16.5" />
+    <circle cx="12" cy="7.5" r="0.7" fill="currentColor" stroke="none" />
+  </svg>
+);

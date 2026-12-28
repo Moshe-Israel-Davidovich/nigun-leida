@@ -1,24 +1,28 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   buildYouTubePlaylistUrl,
   CATEGORIES,
   type CategoryId,
   type Track
 } from '../data/tracks';
+import { saveAudioBlob } from '../utils/localAudioDb';
 import { extractYouTubeId } from '../utils/storage';
 import {
   ExternalLinkIcon,
   EyeOffIcon,
   HeartIcon,
+  InfoIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
   SearchIcon,
-  ShareIcon
+  ShareIcon,
+  TrashIcon,
+  UploadIcon
 } from './Icons';
 
 export type ActiveCategory = CategoryId | 'favorites';
-type VocalFilter = 'all' | 'instrumental' | 'vocal';
+type VocalFilter = 'all' | 'adfree' | 'instrumental' | 'vocal';
 
 interface MusicViewProps {
   tracks: Track[];
@@ -33,7 +37,13 @@ interface MusicViewProps {
   onHideTrack: (trackId: string) => void;
   onRestoreHidden: () => void;
   onAddCustomTrack: (track: Track) => void;
+  onAddLocalTracks: (tracks: Track[]) => void;
+  onDeleteLocalTrack: (track: Track) => void;
   onShareSync: () => void;
+}
+
+function stripExtension(filename: string): string {
+  return filename.replace(/\.[^/.]+$/, '').replace(/[_]+/g, ' ').trim();
 }
 
 export const MusicView: React.FC<MusicViewProps> = ({
@@ -49,11 +59,15 @@ export const MusicView: React.FC<MusicViewProps> = ({
   onHideTrack,
   onRestoreHidden,
   onAddCustomTrack,
+  onAddLocalTracks,
+  onDeleteLocalTrack,
   onShareSync
 }) => {
   const [search, setSearch] = useState('');
   const [vocalFilter, setVocalFilter] = useState<VocalFilter>('all');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showImportPanel, setShowImportPanel] = useState(false);
+  const [showAdFreeGuide, setShowAdFreeGuide] = useState(false);
 
   const [newUrl, setNewUrl] = useState('');
   const [newTitle, setNewTitle] = useState('');
@@ -61,6 +75,11 @@ export const MusicView: React.FC<MusicViewProps> = ({
   const [newCategory, setNewCategory] = useState<CategoryId>('personal');
   const [newInstrumental, setNewInstrumental] = useState(true);
   const [formError, setFormError] = useState('');
+
+  const [importCategory, setImportCategory] = useState<CategoryId>('personal');
+  const [importInstrumental, setImportInstrumental] = useState(true);
+  const [importStatus, setImportStatus] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const favSet = useMemo(() => new Set(favorites), [favorites]);
   const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
@@ -70,18 +89,27 @@ export const MusicView: React.FC<MusicViewProps> = ({
     [tracks, hiddenSet]
   );
 
+  const adFreeCount = useMemo(
+    () => visibleTracks.filter((t) => Boolean(t.audioUrl || t.localBlobKey)).length,
+    [visibleTracks]
+  );
+
   const filteredTracks = useMemo(() => {
     const q = search.trim().toLowerCase();
     return visibleTracks.filter((t) => {
-      if (activeCategory === 'favorites') {
-        if (!favSet.has(t.id)) return false;
-      } else if (t.categoryId !== activeCategory) {
-        return false;
+      if (vocalFilter === 'adfree') {
+        if (!t.audioUrl && !t.localBlobKey) return false;
+      } else {
+        if (activeCategory === 'favorites') {
+          if (!favSet.has(t.id)) return false;
+        } else if (t.categoryId !== activeCategory) {
+          return false;
+        }
       }
       if (vocalFilter === 'instrumental' && !t.isInstrumental) return false;
       if (vocalFilter === 'vocal' && t.isInstrumental) return false;
       if (q) {
-        const hay = `${t.title} ${t.artist} ${t.musicalNote}`.toLowerCase();
+        const hay = `${t.title} ${t.artist} ${t.musicalNote} ${t.audioSourceNote ?? ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -89,14 +117,20 @@ export const MusicView: React.FC<MusicViewProps> = ({
   }, [visibleTracks, activeCategory, favSet, vocalFilter, search]);
 
   const activeCategoryMeta =
-    activeCategory === 'favorites'
+    vocalFilter === 'adfree'
       ? {
-          label: 'המועדפים שלי',
-          description: 'הבחירות ששמרתם לחדר הלידה — זמינות לפתיחה מהירה או לשיתוף בין הטלפונים.'
+          label: 'ללא פרסומות — ניגון ישיר ואופליין',
+          description: 'כל ההקלטות הקלאסיות החופשיות והקבצים שייבאתם מהטלפון — מנגנים ישירות כאן, בלי פרסומות ועם שליטה ממסך הנעילה.'
         }
-      : CATEGORIES.find((c) => c.id === activeCategory)!;
+      : activeCategory === 'favorites'
+        ? {
+            label: 'המועדפים שלי',
+            description: 'הבחירות ששמרתם לחדר הלידה — זמינות לפתיחה מהירה או לשיתוף בין הטלפונים.'
+          }
+        : CATEGORIES.find((c) => c.id === activeCategory)!;
 
-  const playlistUrl = buildYouTubePlaylistUrl(filteredTracks.map((t) => t.videoId));
+  const youtubeIds = filteredTracks.map((t) => t.videoId).filter((id): id is string => Boolean(id));
+  const playlistUrl = buildYouTubePlaylistUrl(youtubeIds);
 
   const handleSubmitCustom = (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,6 +163,44 @@ export const MusicView: React.FC<MusicViewProps> = ({
     setShowAddForm(false);
   };
 
+  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+
+    setImportStatus('שומר קבצים באחסון המקומי של המכשיר...');
+    const created: Track[] = [];
+    const baseTime = Date.now();
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const blobKey = `local-audio-${baseTime}-${i}`;
+        await saveAudioBlob(blobKey, file);
+        created.push({
+          id: blobKey,
+          localBlobKey: blobKey,
+          audioSourceNote: 'קובץ מקומי במכשיר',
+          title: stripExtension(file.name) || `קטע מקומי ${i + 1}`,
+          artist: 'קובץ שמע מהטלפון',
+          categoryId: importCategory,
+          duration: 'מהמכשיר',
+          isInstrumental: importInstrumental,
+          musicalNote: 'נשמר באופן פרטי במכשיר — מנגן ללא פרסומות וללא אינטרנט.',
+          isCustom: true
+        });
+      }
+      onAddLocalTracks(created);
+      setImportStatus('');
+      setShowImportPanel(false);
+    } catch {
+      setImportStatus('שמירת הקבצים נכשלה במכשיר זה (ייתכן שמצב גלישה פרטית חוסם אחסון מקומי).');
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   return (
     <section className="music-view" aria-label="ספריית מוזיקה">
       {/* Horizontal Category Strip */}
@@ -136,11 +208,14 @@ export const MusicView: React.FC<MusicViewProps> = ({
         <button
           type="button"
           role="tab"
-          aria-selected={activeCategory === 'favorites'}
-          className={`cat-pill ${activeCategory === 'favorites' ? 'is-active' : ''}`}
-          onClick={() => onSelectCategory('favorites')}
+          aria-selected={activeCategory === 'favorites' && vocalFilter !== 'adfree'}
+          className={`cat-pill ${activeCategory === 'favorites' && vocalFilter !== 'adfree' ? 'is-active' : ''}`}
+          onClick={() => {
+            if (vocalFilter === 'adfree') setVocalFilter('all');
+            onSelectCategory('favorites');
+          }}
         >
-          <HeartIcon size={14} filled={activeCategory === 'favorites'} />
+          <HeartIcon size={14} filled={activeCategory === 'favorites' && vocalFilter !== 'adfree'} />
           <span>המועדפים שלי</span>
           <span className="cat-count tabular">
             ({visibleTracks.filter((t) => favSet.has(t.id)).length})
@@ -149,14 +224,18 @@ export const MusicView: React.FC<MusicViewProps> = ({
 
         {CATEGORIES.map((cat) => {
           const count = visibleTracks.filter((t) => t.categoryId === cat.id).length;
+          const isSelected = activeCategory === cat.id && vocalFilter !== 'adfree';
           return (
             <button
               key={cat.id}
               type="button"
               role="tab"
-              aria-selected={activeCategory === cat.id}
-              className={`cat-pill ${activeCategory === cat.id ? 'is-active' : ''}`}
-              onClick={() => onSelectCategory(cat.id)}
+              aria-selected={isSelected}
+              className={`cat-pill ${isSelected ? 'is-active' : ''}`}
+              onClick={() => {
+                if (vocalFilter === 'adfree') setVocalFilter('all');
+                onSelectCategory(cat.id);
+              }}
             >
               <span>{cat.shortLabel}</span>
               <span className="cat-count tabular">({count})</span>
@@ -172,13 +251,13 @@ export const MusicView: React.FC<MusicViewProps> = ({
           <p className="category-intro-desc">{activeCategoryMeta.description}</p>
         </div>
 
-        {filteredTracks.length > 0 && (
+        {youtubeIds.length > 0 && (
           <a
             href={playlistUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary btn-sm"
-            title="פותח את כל הקטגוריה כפלייליסט באפליקציית YouTube (נוח למסך כבוי או רמקול בלוטות׳)"
+            title="פותח את הקטעים מיוטיוב כפלייליסט באפליקציית YouTube"
           >
             <ExternalLinkIcon size={15} />
             פתח קטגוריה ביוטיוב
@@ -186,7 +265,7 @@ export const MusicView: React.FC<MusicViewProps> = ({
         )}
       </div>
 
-      {/* Search + Vocal Filter */}
+      {/* Search + Filters */}
       <div className="toolbar-row">
         <div className="search-input-wrap">
           <span className="search-icon">
@@ -212,6 +291,13 @@ export const MusicView: React.FC<MusicViewProps> = ({
           </button>
           <button
             type="button"
+            className={`filter-btn ${vocalFilter === 'adfree' ? 'is-active' : ''}`}
+            onClick={() => setVocalFilter('adfree')}
+          >
+            ללא פרסומות בלבד ({adFreeCount})
+          </button>
+          <button
+            type="button"
             className={`filter-btn ${vocalFilter === 'instrumental' ? 'is-active' : ''}`}
             onClick={() => setVocalFilter('instrumental')}
           >
@@ -227,30 +313,150 @@ export const MusicView: React.FC<MusicViewProps> = ({
         </div>
       </div>
 
-      {/* Add Custom Link / Share / Restore Hidden */}
+      {/* Utility Actions */}
       <div className="utility-actions">
         <button
           type="button"
+          className={`btn btn-sm ${showImportPanel ? 'btn-sage' : 'btn-subtle'}`}
+          onClick={() => {
+            setShowImportPanel((v) => !v);
+            setShowAddForm(false);
+          }}
+          aria-expanded={showImportPanel}
+        >
+          <UploadIcon size={15} />
+          ייבא קבצי שמע מהטלפון
+        </button>
+
+        <button
+          type="button"
           className="btn btn-sm btn-subtle"
-          onClick={() => setShowAddForm((v) => !v)}
+          onClick={() => {
+            setShowAddForm((v) => !v);
+            setShowImportPanel(false);
+          }}
           aria-expanded={showAddForm}
         >
           <PlusIcon size={15} />
           הוסף קישור מיוטיוב
         </button>
 
+        <button
+          type="button"
+          className={`btn btn-sm ${showAdFreeGuide ? 'btn-sage' : 'btn-subtle'}`}
+          onClick={() => setShowAdFreeGuide((v) => !v)}
+          aria-expanded={showAdFreeGuide}
+        >
+          <InfoIcon size={15} />
+          איך בלי פרסומות?
+        </button>
+
         <button type="button" className="btn btn-sm btn-subtle" onClick={onShareSync}>
           <ShareIcon size={15} />
-          שתף רשימה עם בן הזוג
+          שתף רשימה
         </button>
 
         {hiddenIds.length > 0 && (
           <button type="button" className="btn btn-sm btn-subtle" onClick={onRestoreHidden}>
-            שחזר שירים מוסתרים ({hiddenIds.length})
+            שחזר מוסתרים ({hiddenIds.length})
           </button>
         )}
       </div>
 
+      {/* Concise Ad-Free Guide */}
+      {showAdFreeGuide && (
+        <div className="adfree-guide-card">
+          <div className="adfree-guide-title">שלוש דרכים לנגן בלי פרסומות בחדר הלידה</div>
+          <ol className="adfree-guide-list">
+            <li>
+              הקטעים המסומנים <strong>״ללא פרסומות״</strong> (18 יצירות קלאסיות + קבצים שייבאתם מהטלפון)
+              מנגנים כאן ישירות בלי פרסומות ועם שליטה ממסך הנעילה.
+            </li>
+            <li>
+              לשירי עקיבא, יובל דיין, ישי ריבו ושינפלד בלי פרסומות ובחינם: פתחו את הקישור של האתר בדפדפן{' '}
+              <strong>Brave</strong> (והפעילו <em>Background Play</em> בהגדרות) — או ייבאו קבצי MP3 שיש לכם במכשיר דרך כפתור הייבוא למעלה.
+            </li>
+            <li>
+              אפשרות נוספת לקראת הלידה: חודש ניסיון חינם של <strong>YouTube Premium</strong> (ולבטל אחרי הלידה), ואז גם כפתור ״פתח קטגוריה ביוטיוב״ מנגן ברצף עם מסך כבוי וללא פרסומות.
+            </li>
+          </ol>
+        </div>
+      )}
+
+      {/* Local Private Audio Importer */}
+      {showImportPanel && (
+        <div className="custom-form">
+          <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+            בחרו קובצי <code>MP3 / M4A / WAV</code> מהטלפון. הקבצים נשמרים באופן פרטי במכשיר בלבד (לא מועלים לשום שרת), ומתנגנים <strong>ללא פרסומות וללא אינטרנט</strong>.
+          </div>
+
+          <div className="form-grid">
+            <label className="field-label">
+              לאיזו קטגוריה להוסיף
+              <select
+                className="field-input"
+                value={importCategory}
+                onChange={(e) => setImportCategory(e.target.value as CategoryId)}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.shortLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: '0.86rem',
+                alignSelf: 'end',
+                minHeight: 38
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={importInstrumental}
+                onChange={(e) => setImportInstrumental(e.target.checked)}
+              />
+              אינסטרומנטלי (ללא מילים)
+            </label>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="audio/*"
+            multiple
+            onChange={(e) => void handleFilesSelected(e)}
+            style={{ display: 'none' }}
+          />
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-sage btn-sm"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <UploadIcon size={15} />
+              בחרו קובצי שמע מהמכשיר
+            </button>
+            <button
+              type="button"
+              className="btn btn-subtle btn-sm"
+              onClick={() => setShowImportPanel(false)}
+            >
+              סגור
+            </button>
+          </div>
+
+          {importStatus && <div className="form-error" style={{ color: 'var(--sage)' }}>{importStatus}</div>}
+        </div>
+      )}
+
+      {/* Add Custom YouTube Link Form */}
       {showAddForm && (
         <form className="custom-form" onSubmit={handleSubmitCustom}>
           <div className="form-grid">
@@ -330,7 +536,7 @@ export const MusicView: React.FC<MusicViewProps> = ({
       {/* Tracks List */}
       {filteredTracks.length === 0 ? (
         <div className="empty-state">
-          {activeCategory === 'favorites'
+          {activeCategory === 'favorites' && vocalFilter !== 'adfree'
             ? 'עדיין לא נבחרו מועדפים תחת המסננים הנוכחיים. לחצו על הלב ליד כל קטע כדי לשמור אותו כאן.'
             : 'לא נמצאו קטעים תואמים לחיפוש או למסנן שנבחר.'}
         </div>
@@ -339,6 +545,9 @@ export const MusicView: React.FC<MusicViewProps> = ({
           {filteredTracks.map((track) => {
             const isCurrent = currentTrack?.id === track.id;
             const isFav = favSet.has(track.id);
+            const isLocal = Boolean(track.localBlobKey);
+            const isAdFreeStream = Boolean(track.audioUrl) && !isLocal;
+
             return (
               <article
                 key={track.id}
@@ -367,13 +576,18 @@ export const MusicView: React.FC<MusicViewProps> = ({
 
                   <div className="track-meta">
                     <span>{track.artist}</span>
-                    <span className={`badge ${track.isInstrumental ? 'badge-inst' : 'badge-vocal'}`}>
+                    {isLocal && <span className="badge badge-inst">מהמכשיר · אופליין</span>}
+                    {isAdFreeStream && <span className="badge badge-inst">ללא פרסומות</span>}
+                    <span className={`badge ${track.isInstrumental ? 'badge-pick' : 'badge-vocal'}`}>
                       {track.isInstrumental ? 'ללא מילים' : 'עם מילים'}
                     </span>
                     {track.highlight && <span className="badge badge-pick">מומלץ</span>}
                   </div>
 
-                  <p className="track-note">{track.musicalNote}</p>
+                  <p className="track-note">
+                    {track.musicalNote}
+                    {track.audioSourceNote ? ` · ${track.audioSourceNote}` : ''}
+                  </p>
                 </div>
 
                 <div className="track-actions">
@@ -387,26 +601,40 @@ export const MusicView: React.FC<MusicViewProps> = ({
                     <HeartIcon size={17} filled={isFav} />
                   </button>
 
-                  <a
-                    href={`https://www.youtube.com/watch?v=${track.videoId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="icon-btn"
-                    aria-label="פתח ביוטיוב"
-                    title="פתח ביוטיוב"
-                  >
-                    <ExternalLinkIcon size={16} />
-                  </a>
+                  {track.videoId && (
+                    <a
+                      href={`https://www.youtube.com/watch?v=${track.videoId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="icon-btn"
+                      aria-label="פתח ביוטיוב"
+                      title="פתח ביוטיוב"
+                    >
+                      <ExternalLinkIcon size={16} />
+                    </a>
+                  )}
 
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => onHideTrack(track.id)}
-                    aria-label="הסתר קטע מהרשימה"
-                    title="הסתר קטע מהרשימה"
-                  >
-                    <EyeOffIcon size={16} />
-                  </button>
+                  {isLocal ? (
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => onDeleteLocalTrack(track)}
+                      aria-label="מחק קובץ מהמכשיר"
+                      title="מחק קובץ מהמכשיר"
+                    >
+                      <TrashIcon size={16} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => onHideTrack(track.id)}
+                      aria-label="הסתר קטע מהרשימה"
+                      title="הסתר קטע מהרשימה"
+                    >
+                      <EyeOffIcon size={16} />
+                    </button>
+                  )}
                 </div>
               </article>
             );

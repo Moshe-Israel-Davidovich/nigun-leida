@@ -16,7 +16,10 @@ export interface CategoryMeta {
 
 export interface Track {
   id: string;
-  videoId: string;
+  videoId?: string;
+  audioUrl?: string;
+  localBlobKey?: string;
+  audioSourceNote?: string;
   title: string;
   artist: string;
   categoryId: CategoryId;
@@ -429,8 +432,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'cal-1',
     videoId: '1prweT95Mo0',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/43/JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg/JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · John Michel)',
     title: 'באך: סוויטה לצ׳לו מס׳ 1 בסול מז׳ור, פרלוד',
-    artist: 'יו-יו מה',
+    artist: 'ג׳ון מישל / יו-יו מה (יוטיוב)',
     categoryId: 'classical_calm',
     duration: '3:16',
     isInstrumental: true,
@@ -439,8 +444,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'cal-2',
     videoId: 'LcJBKZqb-68',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e6/Kimiko_Ishizaka_-_01_-_Aria.ogg/Kimiko_Ishizaka_-_01_-_Aria.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית CC0 (Open Goldberg · Kimiko Ishizaka)',
     title: 'באך: וריאציות גולדברג, אריה',
-    artist: 'ויקינגור אולפסון',
+    artist: 'קימיקו אישיזקה (CC0) / ויקינגור אולפסון (יוטיוב)',
     categoryId: 'classical_calm',
     duration: '4:20',
     isInstrumental: true,
@@ -449,8 +456,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'cal-3',
     videoId: '97_VJve7UVc',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons)',
     title: 'דביסי: אור ירח (Clair de Lune)',
-    artist: 'סאונג-ג׳ין צ׳ו',
+    artist: 'פסנתר חופשי / סאונג-ג׳ין צ׳ו (יוטיוב)',
     categoryId: 'classical_calm',
     duration: '5:34',
     isInstrumental: true,
@@ -459,12 +468,14 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'cal-4',
     videoId: 'JCTQTp1PdnA',
-    title: 'דביסי: ערבסקה מס׳ 1',
-    artist: 'מריה ז׳ואו פירש',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/8/89/Claude_Debussy_-_Deuxi%C3%A8me_Arabesque_-_Patrizia_Prati.ogg/Claude_Debussy_-_Deuxi%C3%A8me_Arabesque_-_Patrizia_Prati.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · Patrizia Prati)',
+    title: 'דביסי: ערבסקה',
+    artist: 'פטריציה פראטי / מריה ז׳ואו פירש (יוטיוב)',
     categoryId: 'classical_calm',
     duration: '4:41',
     isInstrumental: true,
-    musicalNote: 'פולי-מקצב עדין של שלישיות מול שמיניות, מבוצע במגע צלול ונטול מאמץ.'
+    musicalNote: 'פולי-מקצב עדין ומעברים שקופים במגע צלול ונטול מאמץ.'
   },
   {
     id: 'cal-5',
@@ -479,8 +490,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'cal-6',
     videoId: '3qrKjywjo7Q',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/d/db/JOHN_MICHEL_CELLO-SAINT_SAENS_CARNIVAL_OF_ANIMALS_THE_SWAN.ogg/JOHN_MICHEL_CELLO-SAINT_SAENS_CARNIVAL_OF_ANIMALS_THE_SWAN.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · John Michel)',
     title: 'סן-סאנס: הברבור',
-    artist: 'יו-יו מה וקתרין סטוט',
+    artist: 'ג׳ון מישל / יו-יו מה וקתרין סטוט (יוטיוב)',
     categoryId: 'classical_calm',
     duration: '3:07',
     isInstrumental: true,
@@ -489,12 +502,14 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'cal-7',
     videoId: 'VJNsA67hVzg',
-    title: 'פורה: סיציליאן לצ׳לו ופסנתר',
-    artist: 'גוטייה קפוסון ומישל דלברטו',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d5/Gabriel_Faur%C3%A9_-_Berceuse_dalla_suite_Dolly.ogg/Gabriel_Faur%C3%A9_-_Berceuse_dalla_suite_Dolly.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons)',
+    title: 'פורה: שיר ערש / סיציליאן',
+    artist: 'דואו דולי (חופשי) / גוטייה קפוסון (יוטיוב)',
     categoryId: 'classical_calm',
     duration: '3:52',
     isInstrumental: true,
-    musicalNote: 'תנועת 6/8 מתנדנדת, מודולציות מאופקות ואצילות צרפתית נקייה.'
+    musicalNote: 'תנועה רגועה ומתנדנדת, מודולציות מאופקות ואצילות צרפתית נקייה.'
   },
   {
     id: 'cal-8',
@@ -511,8 +526,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'slp-1',
     videoId: 'v1CXY5NHvms',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/44/1_Chopin%2C_Berceuse_%28piano-Christine_Hartley%29.ogg/1_Chopin%2C_Berceuse_%28piano-Christine_Hartley%29.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · Christine Hartley)',
     title: 'שופן: שיר ערש (Berceuse), אופ׳ 57',
-    artist: 'ארתור רובינשטיין',
+    artist: 'כריסטין הרטלי / ארתור רובינשטיין (יוטיוב)',
     categoryId: 'classical_sleep',
     duration: '4:40',
     isInstrumental: true,
@@ -521,8 +538,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'slp-2',
     videoId: 'Nu48Z45ibxQ',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/8/89/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · Frank Levy)',
     title: 'שופן: נוקטורן במי במול, אופ׳ 9 מס׳ 2',
-    artist: 'ארתור רובינשטיין',
+    artist: 'פרנק לוי / ארתור רובינשטיין (יוטיוב)',
     categoryId: 'classical_sleep',
     duration: '4:27',
     isInstrumental: true,
@@ -531,8 +550,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'slp-3',
     videoId: 'dMi9AHqKWWs',
-    title: 'שוברט: אימפרומפטו אופ׳ 90 מס׳ 3 בסול במול',
-    artist: 'כריסטיאן צימרמן',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/90/Schubert-_Impromptu_B-flat.ogg/Schubert-_Impromptu_B-flat.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons)',
+    title: 'שוברט: אימפרומפטו (סול במול / סי במול)',
+    artist: 'פסנתר חופשי / כריסטיאן צימרמן (יוטיוב)',
     categoryId: 'classical_sleep',
     duration: '6:20',
     isInstrumental: true,
@@ -561,8 +582,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'slp-6',
     videoId: 'Ey0l-4aGn34',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Musopen)',
     title: 'סאטי: גימנופדי מס׳ 1',
-    artist: 'פסקל רוז׳ה',
+    artist: 'Musopen / פסקל רוז׳ה (יוטיוב)',
     categoryId: 'classical_sleep',
     duration: '3:11',
     isInstrumental: true,
@@ -599,7 +622,7 @@ export const INITIAL_TRACKS: Track[] = [
     musicalNote: 'מהלך בס חוזר וצפוי של מעין צ׳אקונה מודרנית — עמוק, מאחד ומקרקע.'
   },
 
-  // === 6. Classical — Warm Chamber Background (6 tracks) ===
+  // === 6. Classical — Warm Chamber Background (9 tracks) ===
   {
     id: 'bkg-1',
     videoId: 'VpDq4Wu2f0A',
@@ -623,8 +646,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'bkg-3',
     videoId: '0lIhn7NVctw',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cc/Dvo%C5%99%C3%A1k_-_String_Quartet_No._12_in_F_major%2C_Op._96_%27American%27_-_II._Lento_%28Musopen_String_Quartet%29.flac/Dvo%C5%99%C3%A1k_-_String_Quartet_No._12_in_F_major%2C_Op._96_%27American%27_-_II._Lento_%28Musopen_String_Quartet%29.flac.mp3',
+    audioSourceNote: 'הקלטה חופשית (Musopen String Quartet)',
     title: 'דבוז׳אק: רביעיית מיתרים ״האמריקאית״, לנטו',
-    artist: 'רביעיית אמפיון',
+    artist: 'רביעיית Musopen / רביעיית אמפיון (יוטיוב)',
     categoryId: 'classical_bg',
     duration: '7:16',
     isInstrumental: true,
@@ -660,15 +685,50 @@ export const INITIAL_TRACKS: Track[] = [
     isInstrumental: true,
     musicalNote: 'בנייה הדרגתית עדינה של פסנתר ומיתרים — אווירת בוקר בהיר ושקט.'
   },
+  {
+    id: 'bkg-7',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6c/JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Allemande.ogg/JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Allemande.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · John Michel)',
+    title: 'באך: סוויטה לצ׳לו מס׳ 1 בסול מז׳ור, אלמנד',
+    artist: 'ג׳ון מישל',
+    categoryId: 'classical_bg',
+    duration: '3:58',
+    isInstrumental: true,
+    musicalNote: 'המשך טבעי לפרלוד — זרימה הרמונית רגועה וקשת נקייה לרקע ממושך.'
+  },
+  {
+    id: 'bkg-8',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0e/Bernd_Krueger_-_Mendelssohn%27s_Songs_Without_Words%2C_Book_1%2C_Op._19b%2C_No._1%2C_Andante_con_moto%2C_MWV_U_86.ogg/Bernd_Krueger_-_Mendelssohn%27s_Songs_Without_Words%2C_Book_1%2C_Op._19b%2C_No._1%2C_Andante_con_moto%2C_MWV_U_86.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · Bernd Krueger)',
+    title: 'מנדלסון: שירים ללא מילים, אופ׳ 19ב מס׳ 1',
+    artist: 'ברנד קרוגר',
+    categoryId: 'classical_bg',
+    duration: '3:35',
+    isInstrumental: true,
+    musicalNote: 'ליד אינסטרומנטלי לפסנתר — אנדנטה זורם ועדין ללא קצוות חדים.'
+  },
+  {
+    id: 'bkg-9',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9f/Vivaldi_-_Four_Seasons_1_Spring_mvt_2_Largo_-_John_Harrison_violin.oga/Vivaldi_-_Four_Seasons_1_Spring_mvt_2_Largo_-_John_Harrison_violin.oga.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · John Harrison)',
+    title: 'ויואלדי: אביב — פרק 2, לארגו',
+    artist: 'ג׳ון הריסון (כינור ותזמורת)',
+    categoryId: 'classical_bg',
+    duration: '2:50',
+    isInstrumental: true,
+    musicalNote: 'כינור שירתי רגוע על מצע מיתרים מאופק — פרק ביניים שקט וזורם.'
+  },
 
-  // === 7. Classical — Uplifting & Energizing (4 tracks) ===
+  // === 7. Classical — Uplifting & Energizing (5 tracks) ===
   {
     id: 'upl-1',
     videoId: 'qr0f6t2UbOo',
-    title: 'באך: קונצ׳רטו ברנדנבורגי מס׳ 3',
-    artist: 'תזמורת באך ההולנדית',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b0/Bach_-_Brandenburg_Concerto_No._3_-_1._Allegro.ogg/Bach_-_Brandenburg_Concerto_No._3_-_1._Allegro.ogg.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons)',
+    title: 'באך: קונצ׳רטו ברנדנבורגי מס׳ 3 (פרק 1)',
+    artist: 'הקלטה חופשית / תזמורת באך ההולנדית (יוטיוב)',
     categoryId: 'classical_uplift',
-    duration: '11:01',
+    duration: '5:55',
     isInstrumental: true,
     musicalNote: 'תשעה כלי קשת בקונטרפונקט שמח וזורח — אנרגיה צלולה ללא רעש או עומס.'
   },
@@ -685,8 +745,10 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'upl-3',
     videoId: 'Zp1aDnVySf8',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e4/P.I._Tchaikovsky%27s_Waltz_of_the_Flowers_Performed_by_The_U.S._Army_Band%2C_c._2019.mp3',
+    audioSourceNote: 'נחלת הכלל (Wikimedia Commons · U.S. Army Band)',
     title: 'צ׳ייקובסקי: ואלס הפרחים',
-    artist: 'תזמורת הקונצרטחבאו',
+    artist: 'תזמורת (נחלת הכלל) / הקונצרטחבאו (יוטיוב)',
     categoryId: 'classical_uplift',
     duration: '7:32',
     isInstrumental: true,
@@ -695,17 +757,30 @@ export const INITIAL_TRACKS: Track[] = [
   {
     id: 'upl-4',
     videoId: 'zzE-kVadtNw',
-    title: 'ויואלדי: ארבע העונות (הופעה חיה)',
-    artist: 'ג׳נין יאנסן',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/f/ff/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga.mp3',
+    audioSourceNote: 'הקלטה חופשית (Wikimedia Commons · John Harrison)',
+    title: 'ויואלדי: אביב — פרק 1, אלגרו (ארבע העונות)',
+    artist: 'ג׳ון הריסון / ג׳נין יאנסן (יוטיוב)',
     categoryId: 'classical_uplift',
-    duration: '48:55',
+    duration: '3:36',
     isInstrumental: true,
-    musicalNote: 'ביצוע חי נלהב וחד-אוזן של ג׳נין יאנסן והרכב קאמרי מובחר.'
+    musicalNote: 'פתיחת בארוק מאירה ומלאת חיות בביצוע כלי קשת חי וחד-אוזן.'
+  },
+  {
+    id: 'upl-5',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/3/36/Dvo%C5%99%C3%A1k_-_String_Quartet_No._12_in_F_major%2C_Op._96_%27American%27_-_IV._Finale._Vivace_ma_non_troppo_%28Musopen_String_Quartet%29.flac/Dvo%C5%99%C3%A1k_-_String_Quartet_No._12_in_F_major%2C_Op._96_%27American%27_-_IV._Finale._Vivace_ma_non_troppo_%28Musopen_String_Quartet%29.flac.mp3',
+    audioSourceNote: 'הקלטה חופשית (Musopen String Quartet)',
+    title: 'דבוז׳אק: רביעיית מיתרים ״האמריקאית״, פינאלה',
+    artist: 'רביעיית Musopen',
+    categoryId: 'classical_uplift',
+    duration: '5:25',
+    isInstrumental: true,
+    musicalNote: 'פרק סיום קצבי ומלא תנופה שמכניס שמחה ואור לחדר.'
   }
 ];
 
-export function buildYouTubePlaylistUrl(videoIds: string[]): string {
-  const unique = Array.from(new Set(videoIds)).slice(0, 50);
+export function buildYouTubePlaylistUrl(videoIds: (string | undefined)[]): string {
+  const unique = Array.from(new Set(videoIds.filter((id): id is string => Boolean(id)))).slice(0, 50);
   if (unique.length === 0) return 'https://www.youtube.com';
   return `https://www.youtube.com/watch_videos?video_ids=${unique.join(',')}`;
 }

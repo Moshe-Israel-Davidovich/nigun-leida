@@ -132,7 +132,13 @@ export function extractYouTubeId(input: string): string | null {
 }
 
 export function encodeSyncState(payload: SyncPayload): string {
-  const json = JSON.stringify(payload);
+  const shareable: SyncPayload = {
+    favorites: payload.favorites,
+    hiddenIds: payload.hiddenIds,
+    // Keep private local audio files on device only
+    customTracks: payload.customTracks.filter((t) => !t.localBlobKey && Boolean(t.videoId))
+  };
+  const json = JSON.stringify(shareable);
   const bytes = new TextEncoder().encode(json);
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
@@ -164,8 +170,9 @@ export function decodeSyncState(hashFragment: string): SyncPayload | null {
             (t): t is Track =>
               Boolean(t) &&
               typeof t.id === 'string' &&
-              typeof t.videoId === 'string' &&
-              typeof t.title === 'string'
+              typeof t.title === 'string' &&
+              !t.localBlobKey &&
+              (typeof t.videoId === 'string' || typeof t.audioUrl === 'string')
           )
         : []
     };

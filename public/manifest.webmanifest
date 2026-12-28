@@ -1,0 +1,21 @@
+{
+  "name": "ניגון לידה — מוזיקה ורוגע לחדר הלידה",
+  "short_name": "ניגון לידה",
+  "description": "ספריית נעימות אישיות, שירים ערכיים, יצירות קלאסיות, מכוון נשימה, מודד צירים ותהילים — מוכנה גם ללא קליטה.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5F0",
+  "theme_color": "#F7F5F0",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

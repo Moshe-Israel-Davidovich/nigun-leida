@@ -1,0 +1,77 @@
+/* Warm Atelier / Crafted Organic Design Tokens — Light Theme Default */
+
+:root,
+html[data-theme="light"] {
+  --bg-canvas: #f7f5f0;
+  --bg-subtle: #f1ede5;
+  --bg-card: #ffffff;
+  --bg-dock: #fcfaf6;
+
+  --ink-primary: #211f1d;
+  --ink-secondary: #57534e;
+  --ink-muted: #6b6560;
+
+  --accent: #a84a32;
+  --accent-hover: #8f3d28;
+  --accent-soft: rgba(168, 74, 50, 0.09);
+  --accent-border: rgba(168, 74, 50, 0.28);
+
+  --sage: #43604e;
+  --sage-hover: #354e3f;
+  --sage-soft: rgba(67, 96, 78, 0.1);
+  --sage-border: rgba(67, 96, 78, 0.28);
+
+  --hairline: 1px solid rgba(33, 31, 29, 0.09);
+  --hairline-strong: 1px solid rgba(33, 31, 29, 0.18);
+  --hairline-double: 3px double rgba(33, 31, 29, 0.18);
+
+  --paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+
+  --radius-sharp: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --shadow-ambient: 0 1px 3px rgba(33, 31, 29, 0.04), 0 6px 18px -4px rgba(33, 31, 29, 0.05);
+  --shadow-dock: 0 -2px 14px rgba(33, 31, 29, 0.06);
+  --shadow-pressed: inset 0 1px 2px rgba(33, 31, 29, 0.12);
+
+  --leading-hebrew: 1.65;
+  --leading-heading: 1.3;
+
+  --font-serif: 'Frank Ruhl Libre', 'David Libre', Georgia, serif;
+  --font-sans: 'Heebo', system-ui, -apple-system, sans-serif;
+
+  --nav-height: 62px;
+  --dock-height: 76px;
+}
+
+/* Manual Secondary Dim Room Mode (for nighttime labor only) */
+html[data-theme="dim"] {
+  --bg-canvas: #1c1917;
+  --bg-subtle: #24201d;
+  --bg-card: #282420;
+  --bg-dock: #211e1b;
+
+  --ink-primary: #eae3d9;
+  --ink-secondary: #c9bfb2;
+  --ink-muted: #a69b8e;
+
+  --accent: #c97a5c;
+  --accent-hover: #d88b6d;
+  --accent-soft: rgba(201, 122, 92, 0.16);
+  --accent-border: rgba(201, 122, 92, 0.36);
+
+  --sage: #7a9d86;
+  --sage-hover: #8eb09a;
+  --sage-soft: rgba(122, 157, 134, 0.15);
+  --sage-border: rgba(122, 157, 134, 0.34);
+
+  --hairline: 1px solid rgba(234, 227, 217, 0.11);
+  --hairline-strong: 1px solid rgba(234, 227, 217, 0.22);
+  --hairline-double: 3px double rgba(234, 227, 217, 0.2);
+
+  --shadow-ambient: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-dock: 0 -4px 18px rgba(0, 0, 0, 0.35);
+  --shadow-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}

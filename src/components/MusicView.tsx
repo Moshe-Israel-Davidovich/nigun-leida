@@ -251,18 +251,32 @@ export const MusicView: React.FC<MusicViewProps> = ({
           <p className="category-intro-desc">{activeCategoryMeta.description}</p>
         </div>
 
-        {youtubeIds.length > 0 && (
-          <a
-            href={playlistUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary btn-sm"
-            title="פותח את הקטעים מיוטיוב כפלייליסט באפליקציית YouTube"
-          >
-            <ExternalLinkIcon size={15} />
-            פתח קטגוריה ביוטיוב
-          </a>
-        )}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {activeCategory === 'niggunim' && vocalFilter !== 'adfree' && (
+            <a
+              href="https://www.chabad.org/multimedia/music_cdo/jewish/Chabad-Melodies.htm"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sage btn-sm"
+              title="ספריית ניגוני חב״ד אינסטרומנטליים בחינם וללא פרסומות"
+            >
+              <ExternalLinkIcon size={15} />
+              ניגוני חב״ד אינסטרומנטליים (Chabad.org)
+            </a>
+          )}
+          {youtubeIds.length > 0 && (
+            <a
+              href={playlistUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm"
+              title="פותח את הקטעים מיוטיוב כפלייליסט באפליקציית YouTube"
+            >
+              <ExternalLinkIcon size={15} />
+              פתח קטגוריה ביוטיוב
+            </a>
+          )}
+        </div>
       </div>
 
       {/* Search + Filters */}
@@ -366,10 +380,10 @@ export const MusicView: React.FC<MusicViewProps> = ({
       {/* Concise Ad-Free Guide */}
       {showAdFreeGuide && (
         <div className="adfree-guide-card">
-          <div className="adfree-guide-title">שלוש דרכים לנגן בלי פרסומות בחדר הלידה</div>
+          <div className="adfree-guide-title">דרכים לנגן בלי פרסומות בחדר הלידה</div>
           <ol className="adfree-guide-list">
             <li>
-              הקטעים המסומנים <strong>״ללא פרסומות״</strong> (18 יצירות קלאסיות + קבצים שייבאתם מהטלפון)
+              הקטעים המסומנים <strong>״ללא פרסומות״</strong> ({adFreeCount} יצירות קלאסיות, ניגוני כליזמר, גיטרה ופסנתר חופשיים + קבצים שייבאתם מהטלפון)
               מנגנים כאן ישירות בלי פרסומות ועם שליטה ממסך הנעילה.
             </li>
             <li>
@@ -378,6 +392,18 @@ export const MusicView: React.FC<MusicViewProps> = ({
             </li>
             <li>
               אפשרות נוספת לקראת הלידה: חודש ניסיון חינם של <strong>YouTube Premium</strong> (ולבטל אחרי הלידה), ואז גם כפתור ״פתח קטגוריה ביוטיוב״ מנגן ברצף עם מסך כבוי וללא פרסומות.
+            </li>
+            <li>
+              ספריית ניגונים יהודיים חינמית נוספת ללא פרסומות:{' '}
+              <a
+                href="https://www.chabad.org/multimedia/music_cdo/jewish/Chabad-Melodies.htm"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--sage)', fontWeight: 600 }}
+              >
+                Chabad.org — ניגוני חב״ד
+              </a>{' '}
+              (מומלצים האלבומים האינסטרומנטליים <em>My First Niggunim</em> בצ׳לו, נבל, חליל וקלרינט ו-<em>Soul Whispers</em> בפסנתר סולו).
             </li>
           </ol>
         </div>

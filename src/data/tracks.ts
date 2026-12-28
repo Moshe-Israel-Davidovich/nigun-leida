@@ -251,6 +251,61 @@ export const INITIAL_TRACKS: Track[] = [
     isInstrumental: true,
     musicalNote: 'כמעט שעה של נגינה תזמורתית חיה לרקע רציף ועוטף בחדר הלידה.'
   },
+  {
+    id: 'per-18',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=1996840&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'גיטרה אקוסטית רגועה (Calm Acoustic Guitar)',
+    artist: 'אוסיפוב ולדימיר',
+    categoryId: 'personal',
+    duration: '2:30',
+    isInstrumental: true,
+    musicalNote: 'פריטת אצבעות אקוסטית חמה ושקטה — באווירה האינטימית של נעימות ישראליות ללא מילים.'
+  },
+  {
+    id: 'per-19',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=816199&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'שלווה שלפני (Calm Before — פסנתר סולו)',
+    artist: 'סטפנו מוצ׳יני',
+    categoryId: 'personal',
+    duration: '3:06',
+    isInstrumental: true,
+    musicalNote: 'פסנתר לירי עכשווי עם הרמוניה פתוחה ונשימה טבעית.'
+  },
+  {
+    id: 'per-20',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=1775115&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'נוצות (Feathers — פסנתר עדין)',
+    artist: 'ג׳ונתן דימל',
+    categoryId: 'personal',
+    duration: '3:10',
+    isInstrumental: true,
+    musicalNote: 'מרקם רך בסגנון שירי ערש אינסטרומנטליים — נעים לרגעי מנוחה והתכנסות.'
+  },
+  {
+    id: 'per-21',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=2139370&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'פסנתר שקט (Piano Calm)',
+    artist: 'סרגיי קורבוט',
+    categoryId: 'personal',
+    duration: '2:30',
+    isInstrumental: true,
+    musicalNote: 'נגינת פסנתר נקייה ומאופקת ללא קישוטים מיותרים.'
+  },
+  {
+    id: 'per-22',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=1897375&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'Entrée de Polymnie — פסנתר נאו-קלאסי',
+    artist: 'אוסקר אווילה',
+    categoryId: 'personal',
+    duration: '6:56',
+    isInstrumental: true,
+    musicalNote: 'קטע פסנתר מרווח וארוך שמתפתח בהדרגה להרגעה ממושכת.'
+  },
 
   // === 2. Religious & Value-Driven Vocal Songs (13 tracks) ===
   {
@@ -427,6 +482,40 @@ export const INITIAL_TRACKS: Track[] = [
     isInstrumental: true,
     musicalNote: 'מפגש חי בין ניגון חב״ד לאלתור מודאלי מוקפד מתוך פרויקט צמאה.'
   },
+  {
+    id: 'nig-5',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=517456&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'כליזמר אקוסטי — Arrivals & Departures',
+    artist: 'מייקל וינוגרד ואנסמבל כליזמר',
+    categoryId: 'niggunim',
+    duration: '4:36',
+    isInstrumental: true,
+    highlight: true,
+    musicalNote: 'קלרינט כליזמר, כינור והרכב חי של מייקל וינוגרד — נגינה יהודית אמנותית ברמה גבוהה.'
+  },
+  {
+    id: 'nig-6',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=1037235&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'ניגון קלרינט כליזמר (Klezmer-Blues for Wiera Gran)',
+    artist: 'צ׳ה קאטשור',
+    categoryId: 'niggunim',
+    duration: '4:11',
+    isInstrumental: true,
+    musicalNote: 'צליל קלרינט חם ונוגע במקצב איטי ועמוק.'
+  },
+  {
+    id: 'nig-7',
+    audioUrl: 'https://prod-1.storage.jamendo.com/?trackid=1090613&format=mp32',
+    audioSourceNote: 'Creative Commons · Jamendo',
+    title: 'פריילך כליזמר אקוסטי (The Klezmer׳s Freilach)',
+    artist: 'ג׳רמי הוט',
+    categoryId: 'niggunim',
+    duration: '2:19',
+    isInstrumental: true,
+    musicalNote: 'כליזמר חי ושמח לרגעים של הרמת אנרגיה ושמחה.'
+  },
 
   // === 4. Classical — Calming & Breathing (8 tracks) ===
   {
@@ -520,6 +609,18 @@ export const INITIAL_TRACKS: Track[] = [
     duration: '15:37',
     isInstrumental: true,
     musicalNote: 'כינור סולו חופשי ומודאלי המתרחק ונוחת בעדינות מעל מיתרים שקטים.'
+  },
+  {
+    id: 'cal-9',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d4/Mozart_-_Concerto_for_Flute_and_Harp_-_2._Andantino.ogg/Mozart_-_Concerto_for_Flute_and_Harp_-_2._Andantino.ogg.mp3',
+    audioSourceNote: 'נחלת הכלל · Wikimedia Commons',
+    title: 'מוצרט: קונצ׳רטו לחליל ולנבל, פרק 2 — אנדנטינו',
+    artist: 'תזמורת קאמרית (נחלת הכלל)',
+    categoryId: 'classical_calm',
+    duration: '9:39',
+    isInstrumental: true,
+    highlight: true,
+    musicalNote: 'דיאלוג זהוב ושקוף של נבל וחליל צד מעל מיתרים רכים — כמעט עשר דקות של שקט מאיר.'
   },
 
   // === 5. Classical — Sleep & Deep Rest (9 tracks) ===
@@ -621,6 +722,17 @@ export const INITIAL_TRACKS: Track[] = [
     isInstrumental: true,
     musicalNote: 'מהלך בס חוזר וצפוי של מעין צ׳אקונה מודרנית — עמוק, מאחד ומקרקע.'
   },
+  {
+    id: 'slp-10',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/8/84/Maurice_Ravel_-_azuma_-_Le_Tombeau_de_Couperin._III._Forlane_%28live%29.opus/Maurice_Ravel_-_azuma_-_Le_Tombeau_de_Couperin._III._Forlane_%28live%29.opus.mp3',
+    audioSourceNote: 'Creative Commons · Wikimedia Commons',
+    title: 'ראוול: קברו של קופרן — פורלן (ביצוע חי)',
+    artist: 'אזומה (פסנתר)',
+    categoryId: 'classical_sleep',
+    duration: '5:50',
+    isInstrumental: true,
+    musicalNote: 'הרמוניה צרפתית עשירה ומתוחכמת בנגינת פסנתר חיה.'
+  },
 
   // === 6. Classical — Warm Chamber Background (9 tracks) ===
   {
@@ -718,6 +830,17 @@ export const INITIAL_TRACKS: Track[] = [
     isInstrumental: true,
     musicalNote: 'כינור שירתי רגוע על מצע מיתרים מאופק — פרק ביניים שקט וזורם.'
   },
+  {
+    id: 'bkg-10',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/3/37/Bach_-_Brandenburg_Concerto_6_-_2._Adagio.ogg/Bach_-_Brandenburg_Concerto_6_-_2._Adagio.ogg.mp3',
+    audioSourceNote: 'נחלת הכלל · Wikimedia Commons',
+    title: 'באך: קונצ׳רטו ברנדנבורגי מס׳ 6, פרק 2 — אדג׳יו',
+    artist: 'הרכב קאמרי (נחלת הכלל)',
+    categoryId: 'classical_bg',
+    duration: '6:25',
+    isInstrumental: true,
+    musicalNote: 'כתיבה נדירה לוויולות וצ׳לי בלבד (ללא כינורות) — מצלול עמוק, חמים ועוטף.'
+  },
 
   // === 7. Classical — Uplifting & Energizing (5 tracks) ===
   {
@@ -776,6 +899,17 @@ export const INITIAL_TRACKS: Track[] = [
     duration: '5:25',
     isInstrumental: true,
     musicalNote: 'פרק סיום קצבי ומלא תנופה שמכניס שמחה ואור לחדר.'
+  },
+  {
+    id: 'upl-6',
+    audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/7/76/Mozart_-_Concerto_for_Flute_and_Harp_-_1._Allegro.ogg/Mozart_-_Concerto_for_Flute_and_Harp_-_1._Allegro.ogg.mp3',
+    audioSourceNote: 'נחלת הכלל · Wikimedia Commons',
+    title: 'מוצרט: קונצ׳רטו לחליל ולנבל, פרק 1 — אלגרו',
+    artist: 'תזמורת קאמרית (נחלת הכלל)',
+    categoryId: 'classical_uplift',
+    duration: '12:08',
+    isInstrumental: true,
+    musicalNote: 'קלילות, בהירות ושמחה קאמרית טהורה בנבל וחליל.'
   }
 ];
 

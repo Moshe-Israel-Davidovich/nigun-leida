@@ -21,8 +21,8 @@ import {
   UploadIcon
 } from './Icons';
 
-export type ActiveCategory = CategoryId | 'favorites';
-type VocalFilter = 'all' | 'adfree' | 'instrumental' | 'vocal';
+export type ActiveCategory = CategoryId | 'favorites' | 'all';
+type VocalFilter = 'all' | 'instrumental' | 'vocal';
 
 interface MusicViewProps {
   tracks: Track[];
@@ -64,6 +64,7 @@ export const MusicView: React.FC<MusicViewProps> = ({
   onShareSync
 }) => {
   const [search, setSearch] = useState('');
+  const [adFreeOnly, setAdFreeOnly] = useState(false);
   const [vocalFilter, setVocalFilter] = useState<VocalFilter>('all');
   const [showAddForm, setShowAddForm] = useState(false);
   const [showImportPanel, setShowImportPanel] = useState(false);
@@ -89,23 +90,13 @@ export const MusicView: React.FC<MusicViewProps> = ({
     [tracks, hiddenSet]
   );
 
-  const adFreeCount = useMemo(
-    () => visibleTracks.filter((t) => Boolean(t.audioUrl || t.localBlobKey)).length,
-    [visibleTracks]
-  );
+  const isAdFreeTrack = (t: Track) => Boolean(t.audioUrl || t.localBlobKey);
 
-  const filteredTracks = useMemo(() => {
+  // Tracks matching current adFreeOnly + vocalFilter + search (used for dynamic category pill counts)
+  const scopedTracks = useMemo(() => {
     const q = search.trim().toLowerCase();
     return visibleTracks.filter((t) => {
-      if (vocalFilter === 'adfree') {
-        if (!t.audioUrl && !t.localBlobKey) return false;
-      } else {
-        if (activeCategory === 'favorites') {
-          if (!favSet.has(t.id)) return false;
-        } else if (t.categoryId !== activeCategory) {
-          return false;
-        }
-      }
+      if (adFreeOnly && !isAdFreeTrack(t)) return false;
       if (vocalFilter === 'instrumental' && !t.isInstrumental) return false;
       if (vocalFilter === 'vocal' && t.isInstrumental) return false;
       if (q) {
@@ -114,13 +105,44 @@ export const MusicView: React.FC<MusicViewProps> = ({
       }
       return true;
     });
+  }, [visibleTracks, adFreeOnly, vocalFilter, search]);
+
+  const filteredTracks = useMemo(() => {
+    return scopedTracks.filter((t) => {
+      if (activeCategory === 'all') return true;
+      if (activeCategory === 'favorites') return favSet.has(t.id);
+      return t.categoryId === activeCategory;
+    });
+  }, [scopedTracks, activeCategory, favSet]);
+
+  const adFreeCountInCurrentScope = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return visibleTracks.filter((t) => {
+      if (!isAdFreeTrack(t)) return false;
+      if (activeCategory === 'favorites' && !favSet.has(t.id)) return false;
+      if (activeCategory !== 'all' && activeCategory !== 'favorites' && t.categoryId !== activeCategory) {
+        return false;
+      }
+      if (vocalFilter === 'instrumental' && !t.isInstrumental) return false;
+      if (vocalFilter === 'vocal' && t.isInstrumental) return false;
+      if (q) {
+        const hay = `${t.title} ${t.artist} ${t.musicalNote} ${t.audioSourceNote ?? ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).length;
   }, [visibleTracks, activeCategory, favSet, vocalFilter, search]);
 
+  const adFreeTotalCount = useMemo(
+    () => visibleTracks.filter(isAdFreeTrack).length,
+    [visibleTracks]
+  );
+
   const activeCategoryMeta =
-    vocalFilter === 'adfree'
+    activeCategory === 'all'
       ? {
-          label: 'ללא פרסומות — ניגון ישיר ואופליין',
-          description: 'כל ההקלטות הקלאסיות החופשיות והקבצים שייבאתם מהטלפון — מנגנים ישירות כאן, בלי פרסומות ועם שליטה ממסך הנעילה.'
+          label: 'כל הקטגוריות',
+          description: 'כל השירים והנעימות בספרייה במקום אחד — ניתן לשלב עם סינון ללא פרסומות, אינסטרומנטלי או חיפוש.'
         }
       : activeCategory === 'favorites'
         ? {
@@ -208,23 +230,31 @@ export const MusicView: React.FC<MusicViewProps> = ({
         <button
           type="button"
           role="tab"
-          aria-selected={activeCategory === 'favorites' && vocalFilter !== 'adfree'}
-          className={`cat-pill ${activeCategory === 'favorites' && vocalFilter !== 'adfree' ? 'is-active' : ''}`}
-          onClick={() => {
-            if (vocalFilter === 'adfree') setVocalFilter('all');
-            onSelectCategory('favorites');
-          }}
+          aria-selected={activeCategory === 'favorites'}
+          className={`cat-pill ${activeCategory === 'favorites' ? 'is-active' : ''}`}
+          onClick={() => onSelectCategory('favorites')}
         >
-          <HeartIcon size={14} filled={activeCategory === 'favorites' && vocalFilter !== 'adfree'} />
+          <HeartIcon size={14} filled={activeCategory === 'favorites'} />
           <span>המועדפים שלי</span>
           <span className="cat-count tabular">
-            ({visibleTracks.filter((t) => favSet.has(t.id)).length})
+            ({scopedTracks.filter((t) => favSet.has(t.id)).length})
           </span>
         </button>
 
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeCategory === 'all'}
+          className={`cat-pill ${activeCategory === 'all' ? 'is-active' : ''}`}
+          onClick={() => onSelectCategory('all')}
+        >
+          <span>כל הקטגוריות</span>
+          <span className="cat-count tabular">({scopedTracks.length})</span>
+        </button>
+
         {CATEGORIES.map((cat) => {
-          const count = visibleTracks.filter((t) => t.categoryId === cat.id).length;
-          const isSelected = activeCategory === cat.id && vocalFilter !== 'adfree';
+          const count = scopedTracks.filter((t) => t.categoryId === cat.id).length;
+          const isSelected = activeCategory === cat.id;
           return (
             <button
               key={cat.id}
@@ -232,10 +262,7 @@ export const MusicView: React.FC<MusicViewProps> = ({
               role="tab"
               aria-selected={isSelected}
               className={`cat-pill ${isSelected ? 'is-active' : ''}`}
-              onClick={() => {
-                if (vocalFilter === 'adfree') setVocalFilter('all');
-                onSelectCategory(cat.id);
-              }}
+              onClick={() => onSelectCategory(cat.id)}
             >
               <span>{cat.shortLabel}</span>
               <span className="cat-count tabular">({count})</span>
@@ -248,11 +275,21 @@ export const MusicView: React.FC<MusicViewProps> = ({
       <div className="category-intro">
         <div>
           <h2 className="category-intro-title">{activeCategoryMeta.label}</h2>
-          <p className="category-intro-desc">{activeCategoryMeta.description}</p>
+          <p className="category-intro-desc">
+            {activeCategoryMeta.description}
+            {adFreeOnly && (
+              <>
+                {' '}
+                <strong style={{ color: 'var(--sage)' }}>
+                  (סינון פעיל: ללא פרסומות בלבד — {filteredTracks.length} קטעים)
+                </strong>
+              </>
+            )}
+          </p>
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {activeCategory === 'niggunim' && vocalFilter !== 'adfree' && (
+          {activeCategory === 'niggunim' && (
             <a
               href="https://www.chabad.org/multimedia/music_cdo/jewish/Chabad-Melodies.htm"
               target="_blank"
@@ -298,17 +335,19 @@ export const MusicView: React.FC<MusicViewProps> = ({
         <div className="filter-pills" role="group" aria-label="סינון סוג ביצוע">
           <button
             type="button"
+            className={`filter-btn ${adFreeOnly ? 'is-active' : ''}`}
+            aria-pressed={adFreeOnly}
+            onClick={() => setAdFreeOnly((v) => !v)}
+            title="סינון משתלב עם כל קטגוריה, חיפוש וסינון אינסטרומנטלי/מילים"
+          >
+            ללא פרסומות בלבד ({adFreeCountInCurrentScope})
+          </button>
+          <button
+            type="button"
             className={`filter-btn ${vocalFilter === 'all' ? 'is-active' : ''}`}
             onClick={() => setVocalFilter('all')}
           >
             הכל
-          </button>
-          <button
-            type="button"
-            className={`filter-btn ${vocalFilter === 'adfree' ? 'is-active' : ''}`}
-            onClick={() => setVocalFilter('adfree')}
-          >
-            ללא פרסומות בלבד ({adFreeCount})
           </button>
           <button
             type="button"
@@ -383,7 +422,7 @@ export const MusicView: React.FC<MusicViewProps> = ({
           <div className="adfree-guide-title">דרכים לנגן בלי פרסומות בחדר הלידה</div>
           <ol className="adfree-guide-list">
             <li>
-              הקטעים המסומנים <strong>״ללא פרסומות״</strong> ({adFreeCount} יצירות קלאסיות, ניגוני כליזמר, גיטרה ופסנתר חופשיים + קבצים שייבאתם מהטלפון)
+              הקטעים המסומנים <strong>״ללא פרסומות״</strong> ({adFreeTotalCount} יצירות קלאסיות, ניגוני כליזמר, גיטרה ופסנתר חופשיים + קבצים שייבאתם מהטלפון)
               מנגנים כאן ישירות בלי פרסומות ועם שליטה ממסך הנעילה.
             </li>
             <li>
@@ -562,9 +601,11 @@ export const MusicView: React.FC<MusicViewProps> = ({
       {/* Tracks List */}
       {filteredTracks.length === 0 ? (
         <div className="empty-state">
-          {activeCategory === 'favorites' && vocalFilter !== 'adfree'
-            ? 'עדיין לא נבחרו מועדפים תחת המסננים הנוכחיים. לחצו על הלב ליד כל קטע כדי לשמור אותו כאן.'
-            : 'לא נמצאו קטעים תואמים לחיפוש או למסנן שנבחר.'}
+          {adFreeOnly
+            ? 'אין קטעים ללא פרסומות שמתאימים לשילוב הסינונים הנוכחי. אפשר לעבור ל״כל הקטגוריות״ או לכבות את סינון ״ללא פרסומות בלבד״.'
+            : activeCategory === 'favorites'
+              ? 'עדיין לא נבחרו מועדפים תחת המסננים הנוכחיים. לחצו על הלב ליד כל קטע כדי לשמור אותו כאן.'
+              : 'לא נמצאו קטעים תואמים לחיפוש או למסנן שנבחר.'}
         </div>
       ) : (
         <div className="track-list">

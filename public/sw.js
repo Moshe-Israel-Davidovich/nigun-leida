@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nigun-leida-v4';
+const CACHE_NAME = 'nigun-leida-v5';
 const APP_SHELL = [
   './',
   './index.html',
